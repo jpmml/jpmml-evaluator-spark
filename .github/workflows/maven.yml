@@ -9,6 +9,7 @@ jobs:
 
     runs-on: ubuntu-latest
     strategy:
+      fail-fast: false
       matrix:
         java: [ 11, 17 ]
         spark: [ '3.0.3', '3.4.4', '3.5.10' ]
