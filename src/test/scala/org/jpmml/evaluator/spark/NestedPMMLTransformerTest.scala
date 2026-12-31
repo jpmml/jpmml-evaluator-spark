@@ -97,7 +97,7 @@ class NestedPMMLTransformerTest extends PMMLTransformerTest {
 
 		pmmlTransformer.getTargetFields.foreach {
 			targetField => {
-				val targetName = if(targetField.isSynthetic) pmmlTransformer.getSyntheticTargetName else targetField.getName
+				val targetName = if(targetField.isDefault) pmmlTransformer.getDefaultTargetName else targetField.getName
 
 				checkPmmlField(resultsType(targetName), StringType)
 			}

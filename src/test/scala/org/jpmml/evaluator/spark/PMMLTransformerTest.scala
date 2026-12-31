@@ -19,6 +19,7 @@
 package org.jpmml.evaluator.spark
 
 import java.nio.file.Files
+
 import org.apache.spark.ml.{Pipeline, PipelineModel}
 import org.apache.spark.sql.{DataFrame, SparkSession}
 import org.apache.spark.sql.types.{DataType, StringType, StructField}
@@ -46,7 +47,7 @@ class PMMLTransformerTest extends AnyFunSuite with Matchers with BeforeAndAfterA
 
 	override
 	def afterAll(): Unit = {
-		if (spark != null) {
+		if(spark != null){
 			spark.stop()
 		}
 	}
@@ -85,8 +86,8 @@ class PMMLTransformerTest extends AnyFunSuite with Matchers with BeforeAndAfterA
 				.build()
 		} finally {
 			pmmlIs.close
- 		}
- 	}
+		}
+	}
 
 	protected def loadDataFrame(csvPath: String): DataFrame = {
 		val resource = getClass.getClassLoader.getResource(csvPath)

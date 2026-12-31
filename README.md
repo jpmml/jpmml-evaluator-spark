@@ -130,7 +130,8 @@ Parameters:
 * `targets: BooleanParam = true`. Produce columns for PMML target fields?
 * `outputs: BooleanParam = true`. Produce columns for PMML output fields?
 * `exceptionCol: Param[String] = "pmmlException"`. The name of the exceptions column.
-* `syntheticTargetName: Param[String] = "_target"`. The substitute name for a synthetic target field column (the default name for a synthetic target field is `null`, which is not a valid Apache Spark column name).
+* `defaultTargetName: Param[String] = "_target"`. The substitute name for a default target field column (the default name for a default target field is `null`, which is not a valid Apache Spark column name).
+* `syntheticTargetName: Param[String]`. Deprecated alias of `defaultTargetName`, kept for loading pipelines that were saved with earlier versions. If set, takes precedence over `defaultTargetName`.
 
 ### `FlatPMMLTransformer`
 

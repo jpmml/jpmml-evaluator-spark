@@ -59,13 +59,13 @@ class NestedPMMLTransformer(override val uid: String, override val evaluator: Ev
 	}
 
 	override
-	protected def buildResultsRow(row: Row, results: java.util.Map[String, _]): Row = {
-		Row.fromSeq(inputValues(row) :+ Row.fromSeq(pmmlValues(results)) :+ exceptionValue(null))
+	protected def buildResultsRow(inputValues: Seq[Any], pmmlValues: Seq[Any]): Row = {
+		Row.fromSeq(inputValues :+ Row.fromSeq(pmmlValues) :+ null)
 	}
 
 	override
-	protected def buildExceptionRow(row: Row, exception: Exception): Row = {
-		Row.fromSeq(inputValues(row) :+ null :+ exceptionValue(exception))
+	protected def buildExceptionRow(inputValues: Seq[Any], pmmlValues: Seq[Any], exceptionValue: String): Row = {
+		Row.fromSeq(inputValues :+ null :+ exceptionValue)
 	}
 }
 

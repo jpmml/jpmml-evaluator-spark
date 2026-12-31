@@ -19,15 +19,15 @@
 package org.jpmml.evaluator.spark
 
 import java.io.{ObjectInputStream, ObjectOutputStream}
+import java.nio.charset.StandardCharsets
 
 import com.fasterxml.jackson.databind.ObjectMapper
 import com.fasterxml.jackson.module.scala.DefaultScalaModule
 import org.apache.hadoop.fs.Path
 import org.apache.spark.ml.Transformer
-import org.apache.spark.ml.param.{BooleanParam, Param, ParamMap}
+import org.apache.spark.ml.param.{BooleanParam, Param, ParamMap, ParamPair}
 import org.apache.spark.ml.util.{Identifiable, MLReader, MLWritable, MLWriter}
 import org.apache.spark.sql.{DataFrame, Dataset, Row}
-import org.apache.spark.ml.param.ParamPair
 import org.apache.spark.sql.types.{BooleanType, DataType, DoubleType, FloatType, IntegerType, StringType, StructField, StructType}
 import org.jpmml.evaluator.{Evaluator, EvaluatorUtil, OutputField, TargetField}
 
@@ -38,8 +38,8 @@ abstract
 class PMMLTransformer(override val uid: String, val evaluator: Evaluator) extends Transformer with MLWritable {
 
 	/**
-	* @group param
-	*/
+	 * @group param
+	 */
 	val inputs: BooleanParam = new BooleanParam(this, "inputs", "Copy input columns")
 
 	/**
@@ -59,6 +59,12 @@ class PMMLTransformer(override val uid: String, val evaluator: Evaluator) extend
 
 	/**
 	 * @group param
+	 */
+	val defaultTargetName: Param[String] = new Param[String](this, "defaultTargetName", "Name for a default target field")
+
+	/**
+	 * @group param
+	 * @deprecated Use defaultTargetName instead
 	 */
 	val syntheticTargetName: Param[String] = new Param[String](this, "syntheticTargetName", "Name for a synthetic target field")
 
@@ -106,12 +112,37 @@ class PMMLTransformer(override val uid: String, val evaluator: Evaluator) extend
 	/**
 	 * @group getParam
 	 */
-	def getSyntheticTargetName: String = $(syntheticTargetName)
+	def getDefaultTargetName: String = {
+
+		if(isSet(syntheticTargetName)){
+			$(syntheticTargetName)
+		} else
+
+		{
+			$(defaultTargetName)
+		}
+	}
 
 	/**
 	 * @group setParam
 	 */
-	def setSyntheticTargetName(value: String): this.type = set(syntheticTargetName, value)
+	def setDefaultTargetName(value: String): this.type = {
+		clear(syntheticTargetName)
+
+		set(defaultTargetName, value)
+	}
+
+	/**
+	 * @group getParam
+	 */
+	@deprecated("Use getDefaultTargetName instead", "2.0.3")
+	def getSyntheticTargetName: String = getDefaultTargetName
+
+	/**
+	 * @group setParam
+	 */
+	@deprecated("Use setDefaultTargetName(String) instead", "2.0.3")
+	def setSyntheticTargetName(value: String): this.type = setDefaultTargetName(value)
 
 
 	def this(evaluator: Evaluator) = this(Identifiable.randomUID("pmmlTransformer"), evaluator)
@@ -121,7 +152,7 @@ class PMMLTransformer(override val uid: String, val evaluator: Evaluator) extend
 		targets -> true,
 		outputs -> true,
 		exceptionCol -> "pmmlException",
-		syntheticTargetName -> "_target"
+		defaultTargetName -> "_target"
 	)
 
 	override
@@ -144,7 +175,7 @@ class PMMLTransformer(override val uid: String, val evaluator: Evaluator) extend
 
 	protected def pmmlFields(): Seq[StructField] = {
 		val targetFields: Seq[StructField] = getTargetFields.map {
-			targetField => StructField(if(targetField.isSynthetic) getSyntheticTargetName else targetField.getName, toSparkDataType(targetField.getDataType), true)
+			targetField => StructField(if(targetField.isDefault) getDefaultTargetName else targetField.getName, toSparkDataType(targetField.getDataType), true)
 		}
 
 		val outputFields: Seq[StructField] = getOutputFields.map {
@@ -164,6 +195,10 @@ class PMMLTransformer(override val uid: String, val evaluator: Evaluator) extend
 		val transformedSchema = transformSchema(df.schema)
 		val columnIndices = buildColumnIndices(df.schema)
 
+		val inputs = getInputs
+		val targetFields = getTargetFields
+		val outputFields = getOutputFields
+
 		val resultRdd = df.rdd.mapPartitions(
 			partition => partition.map {
 				row => {
@@ -172,10 +207,10 @@ class PMMLTransformer(override val uid: String, val evaluator: Evaluator) extend
 					try {
 						val results = evaluator.evaluate(arguments)
 
-						buildResultsRow(row, results)
+						buildResultsRow(inputValues(row, inputs), pmmlValues(results, targetFields, outputFields))
 					} catch {
 						case e: Exception => {
-							buildExceptionRow(row, e)
+							buildExceptionRow(inputValues(row, inputs), pmmlValues(null, targetFields, outputFields), exceptionValue(e))
 						}
 					}
 				}
@@ -185,13 +220,13 @@ class PMMLTransformer(override val uid: String, val evaluator: Evaluator) extend
 		df.sparkSession.createDataFrame(resultRdd, transformedSchema)
 	}
 
-	protected def buildResultsRow(row: Row, results: java.util.Map[String, _]): Row
+	protected def buildResultsRow(inputValues: Seq[Any], pmmlValues: Seq[Any]): Row
 
-	protected def buildExceptionRow(row: Row, exception: Exception): Row
+	protected def buildExceptionRow(inputValues: Seq[Any], pmmlValues: Seq[Any], exceptionValue: String): Row
 
-	protected def inputValues(row: Row): Seq[Any] = {
+	protected def inputValues(row: Row, inputs: Boolean): Seq[Any] = {
 
-		if(getInputs){
+		if(inputs){
 			row.toSeq
 		} else
 
@@ -200,14 +235,14 @@ class PMMLTransformer(override val uid: String, val evaluator: Evaluator) extend
 		}
 	}
 
-	protected def pmmlValues(results: java.util.Map[String, _]): Seq[Any] = {
+	protected def pmmlValues(results: java.util.Map[String, _], targetFields: Seq[TargetField], outputFields: Seq[OutputField]): Seq[Any] = {
 
 		if(results != null){
-			val targetValues: Seq[Any] = getTargetFields.map {
+			val targetValues: Seq[Any] = targetFields.map {
 				targetField => EvaluatorUtil.decode(results.get(targetField.getName))
 			}
 
-			val outputValues: Seq[Any] = getOutputFields.map {
+			val outputValues: Seq[Any] = outputFields.map {
 				outputField => results.get(outputField.getName)
 			}
 
@@ -215,7 +250,7 @@ class PMMLTransformer(override val uid: String, val evaluator: Evaluator) extend
 		} else
 
 		{
-			Seq.fill(getTargetFields.size + getOutputFields.size)(null)
+			Seq.fill(targetFields.size + outputFields.size)(null)
 		}
 	}
 
@@ -243,7 +278,7 @@ class PMMLTransformer(override val uid: String, val evaluator: Evaluator) extend
 	private[spark] def getTargetFields: Seq[TargetField] = {
 
 		if(getTargets){
-			evaluator.getTargetFields.asScala.toSeq	
+			evaluator.getTargetFields.asScala.toSeq
 		} else
 
 		{
@@ -330,7 +365,7 @@ class PMMLTransformerWriter(instance: PMMLTransformer) extends MLWriter {
 
 		val metadataOs = fs.create(metadataPath)
 		try {
-			metadataOs.write(metadataJson.getBytes("UTF-8"))
+			metadataOs.write(metadataJson.getBytes(StandardCharsets.UTF_8))
 		} finally {
 			metadataOs.close
 		}

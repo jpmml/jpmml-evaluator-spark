@@ -44,7 +44,7 @@ class FlatPMMLTransformerTest extends PMMLTransformerTest {
 
 		val df = loadDataFrame("Iris.csv")
 
-		checkDecisionTreeIris(pmmlTransformer, df, pmmlTransformer.getSyntheticTargetName, 150, 0)
+		checkDecisionTreeIris(pmmlTransformer, df, pmmlTransformer.getDefaultTargetName, 150, 0)
 	}
 
 	test("DecisionTreeIris with IrisInvalid"){
@@ -97,7 +97,7 @@ class FlatPMMLTransformerTest extends PMMLTransformerTest {
 
 		pmmlTransformer.getTargetFields.foreach {
 			targetField => {
-				val targetName = if(targetField.isSynthetic) pmmlTransformer.getSyntheticTargetName else targetField.getName
+				val targetName = if(targetField.isDefault) pmmlTransformer.getDefaultTargetName else targetField.getName
 
 				pmmlColumns should contain(targetName)
 				checkPmmlField(pmmlSchema(targetName), StringType)
