@@ -31,6 +31,7 @@ import org.apache.spark.ml.param.ParamPair
 import org.apache.spark.sql.types.{BooleanType, DataType, DoubleType, FloatType, IntegerType, StringType, StructField, StructType}
 import org.jpmml.evaluator.{Evaluator, EvaluatorUtil, OutputField, TargetField}
 
+import scala.annotation.nowarn
 import scala.io.Source
 import scala.jdk.CollectionConverters._
 
@@ -60,6 +61,12 @@ class PMMLTransformer(override val uid: String, val evaluator: Evaluator) extend
 	/**
 	 * @group param
 	 */
+	val defaultTargetName: Param[String] = new Param[String](this, "defaultTargetName", "Name for a default target field")
+
+	/**
+	 * @group param
+	 */
+	@deprecated("Use defaultTargetName instead", "2.0.3")
 	val syntheticTargetName: Param[String] = new Param[String](this, "syntheticTargetName", "Name for a synthetic target field")
 
 
@@ -106,12 +113,39 @@ class PMMLTransformer(override val uid: String, val evaluator: Evaluator) extend
 	/**
 	 * @group getParam
 	 */
-	def getSyntheticTargetName: String = $(syntheticTargetName)
+	@nowarn("cat=deprecation")
+	def getDefaultTargetName: String = {
+
+		if(isSet(syntheticTargetName)){
+			$(syntheticTargetName)
+		} else
+
+		{
+			$(defaultTargetName)
+		}
+	}
 
 	/**
 	 * @group setParam
 	 */
-	def setSyntheticTargetName(value: String): this.type = set(syntheticTargetName, value)
+	@nowarn("cat=deprecation")
+	def setDefaultTargetName(value: String): this.type = {
+		clear(syntheticTargetName)
+
+		set(defaultTargetName, value)
+	}
+
+	/**
+	 * @group getParam
+	 */
+	@deprecated("Use getDefaultTargetName instead", "2.0.3")
+	def getSyntheticTargetName: String = getDefaultTargetName
+
+	/**
+	 * @group setParam
+	 */
+	@deprecated("Use setDefaultTargetName(String) instead", "2.0.3")
+	def setSyntheticTargetName(value: String): this.type = setDefaultTargetName(value)
 
 
 	def this(evaluator: Evaluator) = this(Identifiable.randomUID("pmmlTransformer"), evaluator)
@@ -121,7 +155,7 @@ class PMMLTransformer(override val uid: String, val evaluator: Evaluator) extend
 		targets -> true,
 		outputs -> true,
 		exceptionCol -> "pmmlException",
-		syntheticTargetName -> "_target"
+		defaultTargetName -> "_target"
 	)
 
 	override
@@ -144,7 +178,7 @@ class PMMLTransformer(override val uid: String, val evaluator: Evaluator) extend
 
 	protected def pmmlFields(): Seq[StructField] = {
 		val targetFields: Seq[StructField] = getTargetFields.map {
-			targetField => StructField(if(targetField.isDefault) getSyntheticTargetName else targetField.getName, toSparkDataType(targetField.getDataType), true)
+			targetField => StructField(if(targetField.isDefault) getDefaultTargetName else targetField.getName, toSparkDataType(targetField.getDataType), true)
 		}
 
 		val outputFields: Seq[StructField] = getOutputFields.map {
