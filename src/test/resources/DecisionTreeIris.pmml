@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <PMML xmlns="http://www.dmg.org/PMML-4_4" xmlns:data="http://jpmml.org/jpmml-model/InlineTable" version="4.4">
 	<Header>
-		<Application name="R2PMML package" version="0.31.0"/>
-		<Timestamp>2026-01-04T11:31:16Z</Timestamp>
+		<Application name="SkLearn2PMML package" version="0.135.0"/>
+		<Timestamp>2026-12-31T17:18:31Z</Timestamp>
 	</Header>
 	<DataDictionary>
 		<DataField name="Species" optype="categorical" dataType="string">
@@ -10,10 +10,10 @@
 			<Value value="versicolor"/>
 			<Value value="virginica"/>
 		</DataField>
-		<DataField name="Petal.Length" optype="continuous" dataType="double"/>
-		<DataField name="Petal.Width" optype="continuous" dataType="double"/>
+		<DataField name="Petal.Length" optype="continuous" dataType="float"/>
+		<DataField name="Petal.Width" optype="continuous" dataType="float"/>
 	</DataDictionary>
-	<TreeModel functionName="classification" missingValueStrategy="nullPrediction" noTrueChildStrategy="returnLastPrediction">
+	<TreeModel functionName="classification" algorithmName="sklearn.tree._classes.DecisionTreeClassifier" splitCharacteristic="binarySplit">
 		<MiningSchema>
 			<MiningField name="Species" usageType="target"/>
 			<MiningField name="Petal.Length"/>
@@ -24,33 +24,27 @@
 			<OutputField name="probability(versicolor)" optype="continuous" dataType="double" feature="probability" value="versicolor"/>
 			<OutputField name="probability(virginica)" optype="continuous" dataType="double" feature="probability" value="virginica"/>
 		</Output>
-		<Node id="1" score="setosa" recordCount="150">
+		<Node recordCount="150">
 			<True/>
-			<ScoreDistribution value="setosa" recordCount="50.0"/>
-			<ScoreDistribution value="versicolor" recordCount="50.0"/>
-			<ScoreDistribution value="virginica" recordCount="50.0"/>
-			<Node id="2" score="setosa" recordCount="50">
-				<SimplePredicate field="Petal.Length" operator="lessThan" value="2.45"/>
-				<ScoreDistribution value="setosa" recordCount="50.0"/>
-				<ScoreDistribution value="versicolor" recordCount="0.0"/>
-				<ScoreDistribution value="virginica" recordCount="0.0"/>
+			<Node score="setosa" recordCount="50">
+				<SimplePredicate field="Petal.Length" operator="lessOrEqual" value="2.4499998"/>
+				<ScoreDistribution value="setosa" recordCount="50"/>
+				<ScoreDistribution value="versicolor" recordCount="0"/>
+				<ScoreDistribution value="virginica" recordCount="0"/>
 			</Node>
-			<Node id="3" score="versicolor" recordCount="100">
-				<SimplePredicate field="Petal.Length" operator="greaterOrEqual" value="2.45"/>
-				<ScoreDistribution value="setosa" recordCount="0.0"/>
-				<ScoreDistribution value="versicolor" recordCount="50.0"/>
-				<ScoreDistribution value="virginica" recordCount="50.0"/>
-				<Node id="6" score="versicolor" recordCount="54">
-					<SimplePredicate field="Petal.Width" operator="lessThan" value="1.75"/>
-					<ScoreDistribution value="setosa" recordCount="0.0"/>
-					<ScoreDistribution value="versicolor" recordCount="49.0"/>
-					<ScoreDistribution value="virginica" recordCount="5.0"/>
+			<Node recordCount="100">
+				<SimplePredicate field="Petal.Length" operator="greaterThan" value="2.4499998"/>
+				<Node score="versicolor" recordCount="54">
+					<SimplePredicate field="Petal.Width" operator="lessOrEqual" value="1.75"/>
+					<ScoreDistribution value="setosa" recordCount="0"/>
+					<ScoreDistribution value="versicolor" recordCount="49"/>
+					<ScoreDistribution value="virginica" recordCount="5"/>
 				</Node>
-				<Node id="7" score="virginica" recordCount="46">
-					<SimplePredicate field="Petal.Width" operator="greaterOrEqual" value="1.75"/>
-					<ScoreDistribution value="setosa" recordCount="0.0"/>
-					<ScoreDistribution value="versicolor" recordCount="1.0"/>
-					<ScoreDistribution value="virginica" recordCount="45.0"/>
+				<Node score="virginica" recordCount="46">
+					<SimplePredicate field="Petal.Width" operator="greaterThan" value="1.75"/>
+					<ScoreDistribution value="setosa" recordCount="0"/>
+					<ScoreDistribution value="versicolor" recordCount="1"/>
+					<ScoreDistribution value="virginica" recordCount="45"/>
 				</Node>
 			</Node>
 		</Node>
