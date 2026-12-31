@@ -195,6 +195,10 @@ class PMMLTransformer(override val uid: String, val evaluator: Evaluator) extend
 		val transformedSchema = transformSchema(df.schema)
 		val columnIndices = buildColumnIndices(df.schema)
 
+		val inputs = getInputs
+		val targetFields = getTargetFields
+		val outputFields = getOutputFields
+
 		val resultRdd = df.rdd.mapPartitions(
 			partition => partition.map {
 				row => {
@@ -203,10 +207,10 @@ class PMMLTransformer(override val uid: String, val evaluator: Evaluator) extend
 					try {
 						val results = evaluator.evaluate(arguments)
 
-						buildResultsRow(row, results)
+						buildResultsRow(inputValues(row, inputs), pmmlValues(results, targetFields, outputFields))
 					} catch {
 						case e: Exception => {
-							buildExceptionRow(row, e)
+							buildExceptionRow(inputValues(row, inputs), pmmlValues(null, targetFields, outputFields), exceptionValue(e))
 						}
 					}
 				}
@@ -216,13 +220,13 @@ class PMMLTransformer(override val uid: String, val evaluator: Evaluator) extend
 		df.sparkSession.createDataFrame(resultRdd, transformedSchema)
 	}
 
-	protected def buildResultsRow(row: Row, results: java.util.Map[String, _]): Row
+	protected def buildResultsRow(inputValues: Seq[Any], pmmlValues: Seq[Any]): Row
 
-	protected def buildExceptionRow(row: Row, exception: Exception): Row
+	protected def buildExceptionRow(inputValues: Seq[Any], pmmlValues: Seq[Any], exceptionValue: String): Row
 
-	protected def inputValues(row: Row): Seq[Any] = {
+	protected def inputValues(row: Row, inputs: Boolean): Seq[Any] = {
 
-		if(getInputs){
+		if(inputs){
 			row.toSeq
 		} else
 
@@ -231,14 +235,14 @@ class PMMLTransformer(override val uid: String, val evaluator: Evaluator) extend
 		}
 	}
 
-	protected def pmmlValues(results: java.util.Map[String, _]): Seq[Any] = {
+	protected def pmmlValues(results: java.util.Map[String, _], targetFields: Seq[TargetField], outputFields: Seq[OutputField]): Seq[Any] = {
 
 		if(results != null){
-			val targetValues: Seq[Any] = getTargetFields.map {
+			val targetValues: Seq[Any] = targetFields.map {
 				targetField => EvaluatorUtil.decode(results.get(targetField.getName))
 			}
 
-			val outputValues: Seq[Any] = getOutputFields.map {
+			val outputValues: Seq[Any] = outputFields.map {
 				outputField => results.get(outputField.getName)
 			}
 
@@ -246,7 +250,7 @@ class PMMLTransformer(override val uid: String, val evaluator: Evaluator) extend
 		} else
 
 		{
-			Seq.fill(getTargetFields.size + getOutputFields.size)(null)
+			Seq.fill(targetFields.size + outputFields.size)(null)
 		}
 	}
 
