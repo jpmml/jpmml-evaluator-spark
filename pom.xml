@@ -36,7 +36,7 @@
 		<scala.version>2.12.21</scala.version>
 		<scala.binary.version>2.12</scala.binary.version>
 		<spark.version>[3.0.0, 3.6.0)</spark.version>
-		<jpmml-evaluator.version>1.7.8</jpmml-evaluator.version>
+		<jpmml-evaluator.version>1.7.9</jpmml-evaluator.version>
 		<github-release.classifier>runtime</github-release.classifier>
 		<project.build.outputTimestamp>2026-02-08T08:06:49Z</project.build.outputTimestamp>
 	</properties>
