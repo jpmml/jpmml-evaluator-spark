@@ -1,11 +1,11 @@
 <?xml version="1.0" ?>
-<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd" child.project.url.inherit.append.path="false">
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
 	<modelVersion>4.0.0</modelVersion>
 
 	<parent>
 		<groupId>org.jpmml</groupId>
 		<artifactId>jpmml-parent</artifactId>
-		<version>1.0.21</version>
+		<version>1.0.23</version>
 	</parent>
 
 	<artifactId>jpmml-evaluator-spark</artifactId>
@@ -15,24 +15,13 @@
 	<description>PMML evaluator library for the Apache Spark cluster computing system (http://spark.apache.org/)</description>
 	<url>http://www.jpmml.org</url>
 
-	<licenses>
-		<license>
-			<name>GNU Affero General Public License (AGPL) version 3.0</name>
-			<url>http://www.gnu.org/licenses/agpl-3.0.html</url>
-		</license>
-	</licenses>
-
 	<contributors>
 		<contributor>
 			<name>Josh Mahonin</name>
 		</contributor>
 	</contributors>
 
-	<scm
-		child.scm.connection.inherit.append.path="false"
-		child.scm.developerConnection.inherit.append.path="false"
-		child.scm.url.inherit.append.path="false"
-	>
+	<scm>
 		<connection>scm:git:git@github.com:jpmml/jpmml-evaluator-spark.git</connection>
 		<developerConnection>scm:git:git@github.com:jpmml/jpmml-evaluator-spark.git</developerConnection>
 		<url>https://github.com/jpmml/jpmml-evaluator-spark</url>
@@ -159,18 +148,6 @@
 						<configuration>
 							<argLine>${jacoco.agent}</argLine>
 						</configuration>
-					</execution>
-				</executions>
-			</plugin>
-			<plugin>
-				<groupId>org.apache.maven.plugins</groupId>
-				<artifactId>maven-source-plugin</artifactId>
-				<executions>
-					<execution>
-						<id>attach-sources</id>
-						<goals>
-							<goal>jar-no-fork</goal>
-						</goals>
 					</execution>
 				</executions>
 			</plugin>
