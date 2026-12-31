@@ -11,14 +11,14 @@ jobs:
     strategy:
       matrix:
         java: [ 11, 17 ]
-        spark: [ '3.0.3', '3.4.4', '3.5.9' ]
+        spark: [ '3.0.3', '3.4.4', '3.5.10' ]
         exclude:
           - java: 17
             spark: '3.0.3'
 
     steps:
-    - uses: actions/checkout@v6
-    - uses: actions/setup-java@v5
+    - uses: actions/checkout@v7
+    - uses: actions/setup-java@v6
       with:
         distribution: 'temurin'
         java-version: ${{ matrix.java }}
