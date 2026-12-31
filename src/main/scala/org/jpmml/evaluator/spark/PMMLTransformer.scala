@@ -144,7 +144,7 @@ class PMMLTransformer(override val uid: String, val evaluator: Evaluator) extend
 
 	protected def pmmlFields(): Seq[StructField] = {
 		val targetFields: Seq[StructField] = getTargetFields.map {
-			targetField => StructField(if(targetField.isSynthetic) getSyntheticTargetName else targetField.getName, toSparkDataType(targetField.getDataType), true)
+			targetField => StructField(if(targetField.isDefault) getSyntheticTargetName else targetField.getName, toSparkDataType(targetField.getDataType), true)
 		}
 
 		val outputFields: Seq[StructField] = getOutputFields.map {

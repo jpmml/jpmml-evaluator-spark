@@ -97,7 +97,7 @@ class FlatPMMLTransformerTest extends PMMLTransformerTest {
 
 		pmmlTransformer.getTargetFields.foreach {
 			targetField => {
-				val targetName = if(targetField.isSynthetic) pmmlTransformer.getSyntheticTargetName else targetField.getName
+				val targetName = if(targetField.isDefault) pmmlTransformer.getSyntheticTargetName else targetField.getName
 
 				pmmlColumns should contain(targetName)
 				checkPmmlField(pmmlSchema(targetName), StringType)
