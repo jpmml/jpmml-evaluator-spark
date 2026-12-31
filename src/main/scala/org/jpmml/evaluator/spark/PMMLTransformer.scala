@@ -19,15 +19,15 @@
 package org.jpmml.evaluator.spark
 
 import java.io.{ObjectInputStream, ObjectOutputStream}
+import java.nio.charset.StandardCharsets
 
 import com.fasterxml.jackson.databind.ObjectMapper
 import com.fasterxml.jackson.module.scala.DefaultScalaModule
 import org.apache.hadoop.fs.Path
 import org.apache.spark.ml.Transformer
-import org.apache.spark.ml.param.{BooleanParam, Param, ParamMap}
+import org.apache.spark.ml.param.{BooleanParam, Param, ParamMap, ParamPair}
 import org.apache.spark.ml.util.{Identifiable, MLReader, MLWritable, MLWriter}
 import org.apache.spark.sql.{DataFrame, Dataset, Row}
-import org.apache.spark.ml.param.ParamPair
 import org.apache.spark.sql.types.{BooleanType, DataType, DoubleType, FloatType, IntegerType, StringType, StructField, StructType}
 import org.jpmml.evaluator.{Evaluator, EvaluatorUtil, OutputField, TargetField}
 
@@ -38,8 +38,8 @@ abstract
 class PMMLTransformer(override val uid: String, val evaluator: Evaluator) extends Transformer with MLWritable {
 
 	/**
-	* @group param
-	*/
+	 * @group param
+	 */
 	val inputs: BooleanParam = new BooleanParam(this, "inputs", "Copy input columns")
 
 	/**
@@ -274,7 +274,7 @@ class PMMLTransformer(override val uid: String, val evaluator: Evaluator) extend
 	private[spark] def getTargetFields: Seq[TargetField] = {
 
 		if(getTargets){
-			evaluator.getTargetFields.asScala.toSeq	
+			evaluator.getTargetFields.asScala.toSeq
 		} else
 
 		{
@@ -361,7 +361,7 @@ class PMMLTransformerWriter(instance: PMMLTransformer) extends MLWriter {
 
 		val metadataOs = fs.create(metadataPath)
 		try {
-			metadataOs.write(metadataJson.getBytes("UTF-8"))
+			metadataOs.write(metadataJson.getBytes(StandardCharsets.UTF_8))
 		} finally {
 			metadataOs.close
 		}
