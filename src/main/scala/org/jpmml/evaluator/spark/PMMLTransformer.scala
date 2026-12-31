@@ -31,6 +31,7 @@ import org.apache.spark.sql.{DataFrame, Dataset, Row}
 import org.apache.spark.sql.types.{BooleanType, DataType, DoubleType, FloatType, IntegerType, StringType, StructField, StructType}
 import org.jpmml.evaluator.{Evaluator, EvaluatorUtil, OutputField, TargetField}
 
+import scala.annotation.nowarn
 import scala.io.Source
 import scala.jdk.CollectionConverters._
 
@@ -64,8 +65,8 @@ class PMMLTransformer(override val uid: String, val evaluator: Evaluator) extend
 
 	/**
 	 * @group param
-	 * @deprecated Use defaultTargetName instead
 	 */
+	@deprecated("Use defaultTargetName instead", "2.1.3")
 	val syntheticTargetName: Param[String] = new Param[String](this, "syntheticTargetName", "Name for a synthetic target field")
 
 
@@ -112,6 +113,7 @@ class PMMLTransformer(override val uid: String, val evaluator: Evaluator) extend
 	/**
 	 * @group getParam
 	 */
+	@nowarn("cat=deprecation")
 	def getDefaultTargetName: String = {
 
 		if(isSet(syntheticTargetName)){
@@ -126,6 +128,7 @@ class PMMLTransformer(override val uid: String, val evaluator: Evaluator) extend
 	/**
 	 * @group setParam
 	 */
+	@nowarn("cat=deprecation")
 	def setDefaultTargetName(value: String): this.type = {
 		clear(syntheticTargetName)
 
@@ -135,13 +138,13 @@ class PMMLTransformer(override val uid: String, val evaluator: Evaluator) extend
 	/**
 	 * @group getParam
 	 */
-	@deprecated("Use getDefaultTargetName instead", "2.0.3")
+	@deprecated("Use getDefaultTargetName instead", "2.1.3")
 	def getSyntheticTargetName: String = getDefaultTargetName
 
 	/**
 	 * @group setParam
 	 */
-	@deprecated("Use setDefaultTargetName(String) instead", "2.0.3")
+	@deprecated("Use setDefaultTargetName(String) instead", "2.1.3")
 	def setSyntheticTargetName(value: String): this.type = setDefaultTargetName(value)
 
 
